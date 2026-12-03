@@ -1,0 +1,14 @@
+[project]
+name = "tallyr"
+version = "0.1.0"
+description = "Invoice-to-ledger reconciliation engine with human-in-the-loop review"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+dev = ["ruff", "mypy", "pytest"]
+
+[tool.uv]
+package = false
