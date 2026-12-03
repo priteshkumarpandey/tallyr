@@ -8,7 +8,7 @@ Tallyr matches each supplier invoice to its purchase order and goods receipt, fl
 
 ## Planned pipeline
 
-Ingest, extract, match, detect anomalies, calibrate, route, review, learn. The routing step is deterministic, and models and LLMs sit behind it as specialist components. See [ADR-001](docs/adr/001-core-decisions.md) for the design decisions.
+Ingest, extract, match, detect anomalies, calibrate, route, review, learn. The routing step is deterministic, and models and LLMs sit behind it as specialist components. See [ADR-001](docs/adr/001-core-decisions.md) for the design decisions. The synthetic data design is described in the [data card](docs/data_card.md).
 
 ## Local setup
 

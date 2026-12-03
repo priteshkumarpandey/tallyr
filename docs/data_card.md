@@ -1,0 +1,64 @@
+# Data card: Tallyr synthetic procure-to-pay world
+
+Status: draft, written before the generator exists.
+
+## Purpose
+
+Provide invoices, purchase orders and goods receipts with exact ground truth, so extraction, matching and anomaly detection can be measured honestly. All results in this project come from this data, not from real accounts payable (AP) systems.
+
+## Scale (defaults, configurable)
+
+| Entity | Count |
+|---|---|
+| Vendors | 200 |
+| Catalog items | 1,500 |
+| Purchase orders | 8,000 |
+| Invoices | about 12,000 |
+
+Currency: USD only. Multi-currency is out of scope for now.
+
+## Entities
+
+- **Vendor:** id, legal name, name variants, bank account, payment terms, invoice template id.
+- **Purchase order (PO):** id, vendor, date, lines (item, quantity, agreed unit price).
+- **Goods receipt (GRN):** id, PO, received date, received quantity per line, possibly partial.
+- **Invoice:** the `tallyr_core` schema, plus ground-truth links to its PO and GRN.
+
+## Clean cases
+
+- One invoice matches one PO that was fully received.
+- Partial deliveries: several invoices against one PO.
+- Multi-PO invoices: one invoice covering two POs from the same vendor.
+- Tolerances: price and quantity differences within a configured percent still match.
+
+## Injected problems
+
+| Label | Description |
+|---|---|
+| price_mismatch | Unit price above the PO price beyond tolerance |
+| quantity_mismatch | Invoiced quantity above received quantity |
+| missing_grn | Invoice with no goods receipt |
+| exact_duplicate | Same invoice submitted twice |
+| near_duplicate | Same invoice with a changed number or date format |
+| bank_change | Bank account differs from the vendor's history |
+| vendor_name_variant | Valid vendor written with a different spelling |
+
+Target rates: about 85% of invoices are clean and 15% carry a problem, with each type between 1% and 3%. These are assumptions, not measurements of real AP data.
+
+## Splits
+
+- Split by vendor and by template. Test vendors and test templates never appear in training.
+- `near_duplicate` is held out: it appears in the test split only.
+- Each split uses its own random seed.
+
+## Rendering (later phase)
+
+- 6 invoice templates: 4 for training, 2 held out.
+- Scan noise levels: clean, light, heavy.
+
+## Known limitations
+
+- Rates, price distributions and vendor behavior are invented. Real AP data is messier and its problem rates vary by company.
+- Templates are a small, hand-made sample of real invoice layouts.
+- A detector can learn the generator's habits instead of real fraud patterns. The held-out types, unseen templates and per-type reporting reduce this risk but do not remove it.
+- Single currency, single company, no taxes or freight lines.
