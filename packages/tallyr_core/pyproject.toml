@@ -1,0 +1,10 @@
+[project]
+name = "tallyr-core"
+version = "0.1.0"
+description = "Shared schemas and contracts for Tallyr"
+requires-python = ">=3.12,<3.13"
+dependencies = ["pydantic>=2.7"]
+
+[build-system]
+requires = ["uv_build>=0.9.0,<0.14.0"]
+build-backend = "uv_build"

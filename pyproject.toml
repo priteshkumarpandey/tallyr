@@ -5,10 +5,19 @@ description = "Invoice-to-ledger reconciliation engine with human-in-the-loop re
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = ["tallyr-core"]
 
 [dependency-groups]
 dev = ["ruff", "mypy", "pytest"]
 
 [tool.uv]
 package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+tallyr-core = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["packages", "tests"]
