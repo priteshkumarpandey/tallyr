@@ -6,6 +6,7 @@ requires-python = "==3.12.*"
 members = [
     "tallyr",
     "tallyr-core",
+    "tallyr-synth",
 ]
 
 [[package]]
@@ -364,6 +365,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "tallyr-core" },
+    { name = "tallyr-synth" },
 ]
 
 [package.dev-dependencies]
@@ -372,10 +374,14 @@ dev = [
     { name = "pre-commit" },
     { name = "pytest" },
     { name = "ruff" },
+    { name = "types-pyyaml" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "tallyr-core", editable = "packages/tallyr_core" }]
+requires-dist = [
+    { name = "tallyr-core", editable = "packages/tallyr_core" },
+    { name = "tallyr-synth", editable = "packages/tallyr_synth" },
+]
 
 [package.metadata.requires-dev]
 dev = [
@@ -383,6 +389,7 @@ dev = [
     { name = "pre-commit", specifier = ">=4.7.0" },
     { name = "pytest" },
     { name = "ruff" },
+    { name = "types-pyyaml", specifier = ">=6.0.12.20261122" },
 ]
 
 [[package]]
@@ -395,6 +402,32 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "pydantic", specifier = ">=2.7" }]
+
+[[package]]
+name = "tallyr-synth"
+version = "0.1.0"
+source = { editable = "packages/tallyr_synth" }
+dependencies = [
+    { name = "pydantic" },
+    { name = "pyyaml" },
+    { name = "tallyr-core" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "pydantic", specifier = ">=2.7" },
+    { name = "pyyaml", specifier = ">=6" },
+    { name = "tallyr-core", editable = "packages/tallyr_core" },
+]
+
+[[package]]
+name = "types-pyyaml"
+version = "6.0.12.20261122"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/3d/fe/e4d32b089d06f3b5d2f3f1909b1cb450ce2e18ea6e2c1863d2b29ad0090e/types_pyyaml-6.0.12.20261122.tar.gz", hash = "sha256:7fa577c893a1db255cbb02320884ffcb97b7a219fe515bec6c5f15d5d3af41ed", size = 19093, upload-time = "2026-11-22T08:57:28.481Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4c/71/8dc5553ca25c3a4799ce789f8300d2c3933d427585222c431c77450ed60d/types_pyyaml-6.0.12.20261122-py3-none-any.whl", hash = "sha256:689fbbe883b60471166dede9dba6ac0dbdbcf0ea98062d7ec195430f5bbdb009", size = 21356, upload-time = "2026-11-22T08:57:27.509Z" },
+]
 
 [[package]]
 name = "typing-extensions"
