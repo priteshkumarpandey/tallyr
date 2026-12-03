@@ -3,10 +3,11 @@ from decimal import Decimal
 
 import pytest
 from pydantic import ValidationError
+
 from tallyr_core import Invoice, InvoiceLine
 
 
-def test_invoice_total_sums_line_amounts():
+def test_invoice_total_sums_line_amounts() -> None:
     invoice = Invoice(
         invoice_number="INV-001",
         vendor_id="V-100",
@@ -24,6 +25,6 @@ def test_invoice_total_sums_line_amounts():
     assert invoice.total == Decimal("39.50")
 
 
-def test_line_rejects_non_positive_quantity():
+def test_line_rejects_non_positive_quantity() -> None:
     with pytest.raises(ValidationError):
         InvoiceLine(description="Widget", quantity=Decimal(0), unit_price=Decimal(1))
