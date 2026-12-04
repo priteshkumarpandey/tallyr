@@ -22,6 +22,10 @@ _NUMBER_STYLES = ["INV-{:06d}", "2025/{:04d}", "A-{:05d}"]
 Group = tuple[list[PurchaseOrder], list[GoodsReceipt]]
 
 
+def format_number(vendor_id: str, n: int) -> str:
+    return _NUMBER_STYLES[int(vendor_id[2:]) % len(_NUMBER_STYLES)].format(n)
+
+
 def _is_full(order: PurchaseOrder, got: list[GoodsReceipt]) -> bool:
     if len(got) != 1:
         return False
@@ -87,7 +91,6 @@ def generate_invoices(
         if vendor_id not in counters:
             counters[vendor_id] = rng.randint(100, 5000)
         counters[vendor_id] += 1
-        style = _NUMBER_STYLES[int(vendor_id[2:]) % len(_NUMBER_STYLES)]
         prices = {
             (order.id, line.item_id): line.unit_price
             for order in group_orders
@@ -97,7 +100,7 @@ def generate_invoices(
         invoices.append(
             LabeledInvoice(
                 invoice=Invoice(
-                    invoice_number=style.format(counters[vendor_id]),
+                    invoice_number=format_number(vendor_id, counters[vendor_id]),
                     vendor_id=vendor_id,
                     vendor_name=vendor.legal_name,
                     bank_routing=vendor.bank_routing,

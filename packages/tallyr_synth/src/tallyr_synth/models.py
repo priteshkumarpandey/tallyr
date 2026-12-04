@@ -1,5 +1,6 @@
 from datetime import date
 from decimal import Decimal
+from enum import StrEnum
 
 from tallyr_core.schemas import Frozen, Invoice
 
@@ -46,7 +47,19 @@ class GoodsReceipt(Frozen):
     lines: tuple[ReceiptLine, ...]
 
 
+class Problem(StrEnum):
+    PRICE_MISMATCH = "price_mismatch"
+    QUANTITY_MISMATCH = "quantity_mismatch"
+    MISSING_GRN = "missing_grn"
+    EXACT_DUPLICATE = "exact_duplicate"
+    NEAR_DUPLICATE = "near_duplicate"
+    BANK_CHANGE = "bank_change"
+    VENDOR_NAME_VARIANT = "vendor_name_variant"
+
+
 class LabeledInvoice(Frozen):
     invoice: Invoice
     po_ids: tuple[str, ...]
     grn_ids: tuple[str, ...]
+    problem: Problem | None = None
+    duplicate_of: str | None = None
