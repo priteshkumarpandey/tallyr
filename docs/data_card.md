@@ -57,6 +57,10 @@ Rates apply to the number of clean invoices. Price, quantity, bank and name prob
 - 6 invoice templates: 4 for training, 2 held out.
 - Scan noise levels: clean, light, heavy.
 
+## Hard variants
+
+`validation_hard` and `test_hard` copy the validation and test splits and make the printed invoice fields noisier: 60% of PO references are dropped, 10% of the remaining ones get a one-character typo, 20% of invoices get a typo in the vendor name and 20% get a typo in one line description. Vendors, orders, receipts and all labels are unchanged, so the same truth table scores both versions. Noise is applied to each invoice independently, so a duplicate can differ from its original in the noisy fields. Develop on `validation_hard`, and report `test_hard` once.
+
 ## Storage
 
 The dataset is written as JSON Lines, one folder per split (`train`, `validation`, `test`) with `vendors`, `orders`, `receipts` and `invoices` files, plus a top-level `items.jsonl`. Files are byte-identical for the same seed and config. Regenerate them with:

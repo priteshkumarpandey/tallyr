@@ -5,6 +5,7 @@ from pydantic import BaseModel
 
 from tallyr_synth.catalog import generate_items
 from tallyr_synth.config import SynthConfig
+from tallyr_synth.hard import harden_split
 from tallyr_synth.invoices import generate_invoices
 from tallyr_synth.models import (
     GoodsReceipt,
@@ -30,7 +31,10 @@ def build_dataset(config: SynthConfig) -> tuple[list[Item], dict[str, SplitData]
     receipts = generate_receipts(config, orders)
     clean = generate_invoices(config, vendors, items, orders, receipts)
     invoices = inject_problems(config, vendors, items, orders, receipts, clean)
-    return items, split_dataset(config, vendors, orders, receipts, invoices)
+    splits = split_dataset(config, vendors, orders, receipts, invoices)
+    for name in ("validation", "test"):
+        splits[f"{name}_hard"] = harden_split(config, name, splits[name])
+    return items, splits
 
 
 def _write(path: Path, rows: Iterable[BaseModel]) -> None:

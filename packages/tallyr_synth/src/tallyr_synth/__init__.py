@@ -1,6 +1,7 @@
 from tallyr_synth.catalog import generate_items
 from tallyr_synth.config import ProblemRates, SynthConfig, load_config
 from tallyr_synth.dataset import build_dataset, read_items, read_split, write_dataset
+from tallyr_synth.hard import harden_split
 from tallyr_synth.invoices import generate_invoices
 from tallyr_synth.models import (
     GoodsReceipt,
@@ -37,6 +38,7 @@ __all__ = [
     "generate_purchase_orders",
     "generate_receipts",
     "generate_vendors",
+    "harden_split",
     "inject_problems",
     "load_config",
     "read_items",

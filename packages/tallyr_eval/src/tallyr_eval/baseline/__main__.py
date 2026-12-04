@@ -35,7 +35,9 @@ def main() -> None:
         prog="tallyr_eval.baseline", description="Score the rule-based baseline"
     )
     parser.add_argument(
-        "--split", choices=["train", "validation", "test"], default="validation"
+        "--split",
+        choices=["train", "validation", "test", "validation_hard", "test_hard"],
+        default="validation",
     )
     parser.add_argument("--data", type=Path, default=Path("data/synthetic"))
     parser.add_argument("--boot", type=int, default=1000)

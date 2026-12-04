@@ -26,7 +26,7 @@ def test_same_seed_writes_identical_files(tmp_path: Path) -> None:
     files = sorted(
         path.relative_to(tmp_path / "a") for path in (tmp_path / "a").rglob("*.jsonl")
     )
-    assert len(files) == 13
+    assert len(files) == 21
     for file in files:
         assert (tmp_path / "a" / file).read_bytes() == (
             tmp_path / "b" / file
