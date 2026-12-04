@@ -25,9 +25,9 @@ class ProblemRates(Strict):
 
 class SynthConfig(Strict):
     seed: int = 42
-    n_vendors: int = Field(200, gt=0)
+    n_vendors: int = Field(400, gt=0)
     n_items: int = Field(1500, gt=0)
-    n_purchase_orders: int = Field(8000, gt=0)
+    n_purchase_orders: int = Field(19000, gt=0)
     price_tolerance: float = Field(0.02, ge=0, lt=1)
     quantity_tolerance: float = Field(0.02, ge=0, lt=1)
     full_receipt_share: float = Field(0.70, ge=0, le=1)

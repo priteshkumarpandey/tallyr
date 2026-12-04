@@ -10,10 +10,10 @@ Provide invoices, purchase orders and goods receipts with exact ground truth, so
 
 | Entity | Count |
 |---|---|
-| Vendors | 200 |
+| Vendors | 400 |
 | Catalog items | 1,500 |
-| Purchase orders | 8,000 |
-| Invoices | about 12,000 |
+| Purchase orders | 19,000 |
+| Invoices | about 20,000 (clean invoices measured at about 1.03 per PO, plus duplicates) |
 
 Currency: USD only. Multi-currency is out of scope for now.
 
