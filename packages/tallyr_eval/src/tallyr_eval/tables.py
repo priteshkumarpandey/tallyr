@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 
 from tallyr_synth import Problem, SplitData
@@ -29,3 +30,15 @@ def join(truth: pd.DataFrame, predictions: pd.DataFrame) -> pd.DataFrame:
     if keys.duplicated().any() or set(keys) != set(truth["invoice_key"]):
         raise ValueError("predictions must cover every invoice exactly once")
     return truth.merge(predictions, on="invoice_key", validate="one_to_one")
+
+
+def with_outcomes(df: pd.DataFrame) -> pd.DataFrame:
+    correct = np.array(
+        [
+            set(true) == set(pred)
+            for true, pred in zip(df["true_po_ids"], df["pred_po_ids"], strict=True)
+        ],
+        dtype=bool,
+    )
+    needs_review = df["needs_review"].to_numpy(dtype=bool)
+    return df.assign(match_correct=correct, is_error=~correct | needs_review)
