@@ -63,3 +63,10 @@ class LabeledInvoice(Frozen):
     grn_ids: tuple[str, ...]
     problem: Problem | None = None
     duplicate_of: str | None = None
+
+
+class SplitData(Frozen):
+    vendors: tuple[Vendor, ...]
+    orders: tuple[PurchaseOrder, ...]
+    receipts: tuple[GoodsReceipt, ...]
+    invoices: tuple[LabeledInvoice, ...]

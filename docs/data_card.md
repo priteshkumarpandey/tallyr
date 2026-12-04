@@ -48,9 +48,9 @@ Rates apply to the number of clean invoices. Price, quantity, bank and name prob
 
 ## Splits
 
-- Split by vendor and by template. Test vendors and test templates never appear in training.
-- `near_duplicate` is held out: it appears in the test split only.
-- Each split uses its own random seed.
+- Whole vendors are assigned to one split: 70% train, 15% validation, 15% test, using a seeded shuffle. Purchase orders, receipts and invoices follow their vendor.
+- Train and validation vendors use templates 0 to 3, and test vendors use templates 4 and 5. A vendor keeps its template if it is allowed in its split, and otherwise gets a seeded random one, so template ids are reassigned for some vendors.
+- `near_duplicate` is held out: it appears in the test split only, and the originals of removed near-duplicates stay in train and validation as ordinary invoices.
 
 ## Rendering (later phase)
 

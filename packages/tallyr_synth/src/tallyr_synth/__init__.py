@@ -7,11 +7,13 @@ from tallyr_synth.models import (
     LabeledInvoice,
     Problem,
     PurchaseOrder,
+    SplitData,
     Vendor,
 )
 from tallyr_synth.orders import generate_purchase_orders
 from tallyr_synth.problems import inject_problems
 from tallyr_synth.receipts import generate_receipts
+from tallyr_synth.splits import split_dataset
 from tallyr_synth.vendors import generate_vendors
 
 __all__ = [
@@ -21,6 +23,7 @@ __all__ = [
     "Problem",
     "ProblemRates",
     "PurchaseOrder",
+    "SplitData",
     "SynthConfig",
     "Vendor",
     "generate_invoices",
@@ -30,4 +33,5 @@ __all__ = [
     "generate_vendors",
     "inject_problems",
     "load_config",
+    "split_dataset",
 ]
