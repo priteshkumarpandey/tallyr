@@ -69,3 +69,4 @@ The dataset is written as JSON Lines, one folder per split (`train`, `validation
 - Templates are a small, hand-made sample of real invoice layouts.
 - A detector can learn the generator's habits instead of real fraud patterns. The held-out types, unseen templates and per-type reporting reduce this risk but do not remove it.
 - Single currency, single company, no taxes or freight lines.
+- `missing_grn` invoice numbers start at 9001 per vendor, which a model could exploit. Features must avoid invoice number magnitude until the leakage audit.
