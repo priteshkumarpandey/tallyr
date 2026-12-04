@@ -12,14 +12,15 @@ from tallyr_synth import (
 
 CONFIG = SynthConfig(n_vendors=20, n_items=100, n_purchase_orders=500)
 ITEMS = generate_items(CONFIG)
-ORDERS = generate_purchase_orders(CONFIG, generate_vendors(CONFIG, ITEMS), ITEMS)
+VENDORS = generate_vendors(CONFIG, ITEMS)
+ORDERS = generate_purchase_orders(CONFIG, VENDORS, ITEMS)
 RECEIPTS = generate_receipts(CONFIG, ORDERS)
-INVOICES = generate_invoices(CONFIG, ITEMS, ORDERS, RECEIPTS)
+INVOICES = generate_invoices(CONFIG, VENDORS, ITEMS, ORDERS, RECEIPTS)
 RECEIPT_BY_ID = {receipt.id: receipt for receipt in RECEIPTS}
 
 
 def test_invoices_are_reproducible() -> None:
-    assert generate_invoices(CONFIG, ITEMS, ORDERS, RECEIPTS) == INVOICES
+    assert generate_invoices(CONFIG, VENDORS, ITEMS, ORDERS, RECEIPTS) == INVOICES
 
 
 def test_every_receipt_is_invoiced_exactly_once() -> None:
@@ -71,3 +72,13 @@ def test_about_ninety_percent_carry_a_po_reference() -> None:
     assert 0.82 < len(with_ref) / len(INVOICES) < 0.97
     for labeled in with_ref:
         assert labeled.invoice.po_number == ", ".join(labeled.po_ids)
+
+
+def test_invoices_carry_vendor_name_and_bank_details() -> None:
+    by_id = {vendor.id: vendor for vendor in VENDORS}
+    for labeled in INVOICES:
+        invoice = labeled.invoice
+        vendor = by_id[invoice.vendor_id]
+        assert invoice.vendor_name == vendor.legal_name
+        assert invoice.bank_routing == vendor.bank_routing
+        assert invoice.bank_account == vendor.bank_account

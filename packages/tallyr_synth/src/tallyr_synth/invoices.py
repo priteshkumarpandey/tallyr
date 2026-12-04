@@ -5,7 +5,13 @@ from random import Random
 
 from tallyr_core import Invoice, InvoiceLine
 from tallyr_synth.config import SynthConfig
-from tallyr_synth.models import GoodsReceipt, Item, LabeledInvoice, PurchaseOrder
+from tallyr_synth.models import (
+    GoodsReceipt,
+    Item,
+    LabeledInvoice,
+    PurchaseOrder,
+    Vendor,
+)
 from tallyr_synth.rng import stream_rng
 
 MULTI_PO_RATE = 0.08
@@ -57,12 +63,14 @@ def _groups(
 
 def generate_invoices(
     config: SynthConfig,
+    vendors: list[Vendor],
     items: list[Item],
     orders: list[PurchaseOrder],
     receipts: list[GoodsReceipt],
 ) -> list[LabeledInvoice]:
     rng = stream_rng(config.seed, "invoices")
     description = {item.id: item.description for item in items}
+    vendor_by_id = {vendor.id: vendor for vendor in vendors}
 
     dated = []
     for group_orders, group_receipts in _groups(orders, receipts, rng):
@@ -75,6 +83,7 @@ def generate_invoices(
     invoices = []
     for invoice_date, group_orders, group_receipts in dated:
         vendor_id = group_orders[0].vendor_id
+        vendor = vendor_by_id[vendor_id]
         if vendor_id not in counters:
             counters[vendor_id] = rng.randint(100, 5000)
         counters[vendor_id] += 1
@@ -90,6 +99,9 @@ def generate_invoices(
                 invoice=Invoice(
                     invoice_number=style.format(counters[vendor_id]),
                     vendor_id=vendor_id,
+                    vendor_name=vendor.legal_name,
+                    bank_routing=vendor.bank_routing,
+                    bank_account=vendor.bank_account,
                     po_number=", ".join(po_ids)
                     if rng.random() < PO_REFERENCE_RATE
                     else None,

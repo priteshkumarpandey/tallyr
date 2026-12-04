@@ -21,6 +21,9 @@ class InvoiceLine(Frozen):
 class Invoice(Frozen):
     invoice_number: str
     vendor_id: str
+    vendor_name: str | None = None
+    bank_routing: str | None = None
+    bank_account: str | None = None
     po_number: str | None = None
     invoice_date: date
     currency: str = Field(pattern=r"^[A-Z]{3}$")
