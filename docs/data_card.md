@@ -13,7 +13,7 @@ Provide invoices, purchase orders and goods receipts with exact ground truth, so
 | Vendors | 400 |
 | Catalog items | 1,500 |
 | Purchase orders | 19,000 |
-| Invoices | about 20,000 (clean invoices measured at about 1.03 per PO, plus duplicates) |
+| Invoices | about 20,600 (clean invoices measured at about 1.03 per PO, plus duplicates) |
 
 Currency: USD only. Multi-currency is out of scope for now.
 
@@ -44,7 +44,7 @@ Currency: USD only. Multi-currency is out of scope for now.
 | vendor_name_variant | Valid vendor written with a different spelling |
 
 Target rates: about 85% of invoices are clean and 15% carry a problem, with each type between 1% and 3%. These are assumptions, not measurements of real AP data.
-Rates apply to the number of clean invoices. Price, quantity, bank and name problems rewrite an existing invoice. Duplicates add a new invoice, and `missing_grn` invoices are created for purchase orders that were never received. Because of the added rows, about 14.5% of the final invoices carry a problem. Price errors are 5% to 30%, quantity errors 5% to 50%, so subtle errors under 5% are not covered.
+Rates apply to the number of clean invoices. Price, quantity, bank and name problems rewrite an existing invoice. Duplicates add a new invoice, and `missing_grn` invoices are created for purchase orders that were never received. Because of the added rows, about 14.2% of the final invoices carry a problem. Price errors are 5% to 30%, quantity errors 5% to 50%, so subtle errors under 5% are not covered.
 
 ## Splits
 
