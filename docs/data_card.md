@@ -57,6 +57,12 @@ Rates apply to the number of clean invoices. Price, quantity, bank and name prob
 - 6 invoice templates: 4 for training, 2 held out.
 - Scan noise levels: clean, light, heavy.
 
+## Storage
+
+The dataset is written as JSON Lines, one folder per split (`train`, `validation`, `test`) with `vendors`, `orders`, `receipts` and `invoices` files, plus a top-level `items.jsonl`. Files are byte-identical for the same seed and config. Regenerate them with:
+
+    uv run python -m tallyr_synth --config configs/synth_default.yaml
+
 ## Known limitations
 
 - Rates, price distributions and vendor behavior are invented. Real AP data is messier and its problem rates vary by company.
