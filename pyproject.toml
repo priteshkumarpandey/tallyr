@@ -5,7 +5,7 @@ description = "Invoice-to-ledger reconciliation engine with human-in-the-loop re
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12,<3.13"
-dependencies = ["tallyr-core", "tallyr-synth"]
+dependencies = ["tallyr-core", "tallyr-synth", "tallyr-eval"]
 
 [dependency-groups]
 dev = [
@@ -15,6 +15,7 @@ dev = [
     "pre-commit>=4.7.0",
     "types-pyyaml>=6.0.12.20261122",
     "dvc>=3.67.1",
+    "pandas-stubs>=3.1.2.261202",
 ]
 
 [tool.uv]
@@ -26,6 +27,7 @@ members = ["packages/*"]
 [tool.uv.sources]
 tallyr-core = { workspace = true }
 tallyr-synth = { workspace = true }
+tallyr-eval = { workspace = true }
 
 [tool.pytest.ini_options]
 testpaths = ["packages", "tests"]
