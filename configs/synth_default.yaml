@@ -4,6 +4,8 @@ n_items: 1500
 n_purchase_orders: 8000
 price_tolerance: 0.02
 quantity_tolerance: 0.02
+full_receipt_share: 0.70
+partial_receipt_share: 0.25
 problem_rates:
   price_mismatch: 0.03
   quantity_mismatch: 0.025

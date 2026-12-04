@@ -1,7 +1,8 @@
 from pathlib import Path
+from typing import Self
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class Strict(BaseModel):
@@ -29,7 +30,15 @@ class SynthConfig(Strict):
     n_purchase_orders: int = Field(8000, gt=0)
     price_tolerance: float = Field(0.02, ge=0, lt=1)
     quantity_tolerance: float = Field(0.02, ge=0, lt=1)
+    full_receipt_share: float = Field(0.70, ge=0, le=1)
+    partial_receipt_share: float = Field(0.25, ge=0, le=1)
     problem_rates: ProblemRates = ProblemRates()
+
+    @model_validator(mode="after")
+    def _shares_fit(self) -> Self:
+        if self.full_receipt_share + self.partial_receipt_share > 1:
+            raise ValueError("receipt shares must sum to at most 1")
+        return self
 
 
 def load_config(path: Path | None = None) -> SynthConfig:

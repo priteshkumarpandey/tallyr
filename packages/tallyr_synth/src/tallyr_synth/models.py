@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 
 from tallyr_core.schemas import Frozen
@@ -18,3 +19,28 @@ class Vendor(Frozen):
     payment_terms_days: int
     template_id: int
     item_ids: tuple[str, ...]
+
+
+class POLine(Frozen):
+    item_id: str
+    quantity: int
+    unit_price: Decimal
+
+
+class PurchaseOrder(Frozen):
+    id: str
+    vendor_id: str
+    order_date: date
+    lines: tuple[POLine, ...]
+
+
+class ReceiptLine(Frozen):
+    item_id: str
+    quantity: int
+
+
+class GoodsReceipt(Frozen):
+    id: str
+    po_id: str
+    received_date: date
+    lines: tuple[ReceiptLine, ...]

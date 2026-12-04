@@ -30,3 +30,8 @@ def test_unknown_key_is_rejected(tmp_path: Path) -> None:
     path.write_text("n_vendor: 5\n")
     with pytest.raises(ValidationError):
         load_config(path)
+
+
+def test_receipt_shares_cannot_exceed_one() -> None:
+    with pytest.raises(ValidationError):
+        SynthConfig(full_receipt_share=0.8, partial_receipt_share=0.4)

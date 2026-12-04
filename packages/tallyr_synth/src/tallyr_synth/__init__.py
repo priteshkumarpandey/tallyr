@@ -1,14 +1,20 @@
 from tallyr_synth.catalog import generate_items
 from tallyr_synth.config import ProblemRates, SynthConfig, load_config
-from tallyr_synth.models import Item, Vendor
+from tallyr_synth.models import GoodsReceipt, Item, PurchaseOrder, Vendor
+from tallyr_synth.orders import generate_purchase_orders
+from tallyr_synth.receipts import generate_receipts
 from tallyr_synth.vendors import generate_vendors
 
 __all__ = [
+    "GoodsReceipt",
     "Item",
     "ProblemRates",
+    "PurchaseOrder",
     "SynthConfig",
     "Vendor",
     "generate_items",
+    "generate_purchase_orders",
+    "generate_receipts",
     "generate_vendors",
     "load_config",
 ]
