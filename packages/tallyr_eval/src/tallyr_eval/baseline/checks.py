@@ -3,7 +3,8 @@ from datetime import date
 from decimal import Decimal
 
 from tallyr_core import Invoice
-from tallyr_synth import GoodsReceipt, Item, PurchaseOrder
+from tallyr_eval.baseline.items import ItemResolver
+from tallyr_synth import GoodsReceipt, PurchaseOrder
 
 TOLERANCE = Decimal("0.02")
 
@@ -13,11 +14,11 @@ class ThreeWayCheck:
         self,
         orders: list[PurchaseOrder],
         receipts: list[GoodsReceipt],
-        items: list[Item],
+        items: ItemResolver,
         tolerance: Decimal = TOLERANCE,
     ) -> None:
         self._orders = {order.id: order for order in orders}
-        self._item_id = {item.description: item.id for item in items}
+        self._items = items
         self._receipts: defaultdict[str, list[GoodsReceipt]] = defaultdict(list)
         for receipt in receipts:
             self._receipts[receipt.po_id].append(receipt)
@@ -25,7 +26,7 @@ class ThreeWayCheck:
         self._tolerance = tolerance
 
     def _item(self, description: str) -> str:
-        return self._item_id.get(description, description)
+        return self._items.resolve(description) or description
 
     def _prices(self, po_ids: tuple[str, ...]) -> dict[str, Decimal]:
         return {

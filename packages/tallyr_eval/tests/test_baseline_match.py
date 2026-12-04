@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 
 from tallyr_core import Invoice, InvoiceLine
-from tallyr_eval.baseline import PoMatcher, VendorResolver
+from tallyr_eval.baseline import ItemResolver, PoMatcher, VendorResolver
 from tallyr_synth import Item, POLine, PurchaseOrder, SynthConfig, build_dataset
 
 ITEMS = [
@@ -35,7 +35,7 @@ ORDERS = [
     _po("PO-6", "V3", JAN, ("I1", 10, "2.00")),
     _po("PO-7", "V3", JAN, ("I2", 5, "3.00")),
 ]
-MATCHER = PoMatcher(ORDERS, ITEMS)
+MATCHER = PoMatcher(ORDERS, ItemResolver(ITEMS))
 
 
 def _invoice(*lines: tuple[str, int, str], ref: str | None = None) -> Invoice:
@@ -85,7 +85,7 @@ def test_cited_pos_are_matched_exactly_on_generated_data() -> None:
     )
     test = splits["test"]
     resolver = VendorResolver(list(test.vendors))
-    matcher = PoMatcher(list(test.orders), items)
+    matcher = PoMatcher(list(test.orders), ItemResolver(items))
     cited = [x for x in test.invoices if x.invoice.po_number is not None]
     assert cited
     for labeled in cited:

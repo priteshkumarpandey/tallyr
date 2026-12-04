@@ -41,9 +41,13 @@ def main() -> None:
     )
     parser.add_argument("--data", type=Path, default=Path("data/synthetic"))
     parser.add_argument("--boot", type=int, default=1000)
+    parser.add_argument("--baseline", choices=["v1", "v2"], default="v1")
     args = parser.parse_args()
     split = read_split(args.data, args.split)
-    joined = join(build_truth(split), run_baseline(split, read_items(args.data)))
+    predictions = run_baseline(
+        split, read_items(args.data), fuzzy_items=args.baseline == "v2"
+    )
+    joined = join(build_truth(split), predictions)
     no_ref = joined[~joined["has_po_ref"]]
     multi = joined[joined["multi_po"]]
     rows: list[tuple[str, pd.DataFrame, Metric]] = [

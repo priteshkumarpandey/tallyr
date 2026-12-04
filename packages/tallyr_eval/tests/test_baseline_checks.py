@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 
 from tallyr_core import Invoice, InvoiceLine
-from tallyr_eval.baseline import PoMatcher, ThreeWayCheck, VendorResolver
+from tallyr_eval.baseline import ItemResolver, PoMatcher, ThreeWayCheck, VendorResolver
 from tallyr_synth import (
     GoodsReceipt,
     Item,
@@ -36,7 +36,7 @@ ON = date(2025, 3, 1)
 
 
 def _check() -> ThreeWayCheck:
-    return ThreeWayCheck(ORDERS, RECEIPTS, ITEMS)
+    return ThreeWayCheck(ORDERS, RECEIPTS, ItemResolver(ITEMS))
 
 
 def _invoice(qty: int = 10, price: str = "2.00", name: str = "Bolt") -> Invoice:
@@ -88,8 +88,9 @@ def test_checks_on_generated_data_behave_as_designed() -> None:
     )
     test = splits["test"]
     resolver = VendorResolver(list(test.vendors))
-    matcher = PoMatcher(list(test.orders), items)
-    check = ThreeWayCheck(list(test.orders), list(test.receipts), items)
+    resolver_items = ItemResolver(items)
+    matcher = PoMatcher(list(test.orders), resolver_items)
+    check = ThreeWayCheck(list(test.orders), list(test.receipts), resolver_items)
     seen = set()
     for labeled in test.invoices:
         invoice = labeled.invoice

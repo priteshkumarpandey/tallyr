@@ -3,7 +3,8 @@ from decimal import Decimal
 from itertools import combinations
 
 from tallyr_core import Invoice
-from tallyr_synth import Item, PurchaseOrder
+from tallyr_eval.baseline.items import ItemResolver
+from tallyr_synth import PurchaseOrder
 
 _PO_REF = re.compile(r"PO-\d+")
 
@@ -20,8 +21,8 @@ def _value(orders: tuple[PurchaseOrder, ...]) -> Decimal:
 
 
 class PoMatcher:
-    def __init__(self, orders: list[PurchaseOrder], items: list[Item]) -> None:
-        self._item_id = {item.description: item.id for item in items}
+    def __init__(self, orders: list[PurchaseOrder], items: ItemResolver) -> None:
+        self._items = items
         self._by_vendor: dict[str, list[PurchaseOrder]] = {}
         for order in orders:
             self._by_vendor.setdefault(order.vendor_id, []).append(order)
@@ -35,7 +36,7 @@ class PoMatcher:
         return self._search(invoice, orders)
 
     def _search(self, invoice: Invoice, orders: list[PurchaseOrder]) -> tuple[str, ...]:
-        known = [self._item_id.get(line.description) for line in invoice.lines]
+        known = [self._items.resolve(line.description) for line in invoice.lines]
         wanted = {item for item in known if item is not None}
         if len(wanted) != len(known):
             return ()
