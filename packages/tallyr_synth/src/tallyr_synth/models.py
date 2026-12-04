@@ -1,7 +1,7 @@
 from datetime import date
 from decimal import Decimal
 
-from tallyr_core.schemas import Frozen
+from tallyr_core.schemas import Frozen, Invoice
 
 
 class Item(Frozen):
@@ -44,3 +44,9 @@ class GoodsReceipt(Frozen):
     po_id: str
     received_date: date
     lines: tuple[ReceiptLine, ...]
+
+
+class LabeledInvoice(Frozen):
+    invoice: Invoice
+    po_ids: tuple[str, ...]
+    grn_ids: tuple[str, ...]
