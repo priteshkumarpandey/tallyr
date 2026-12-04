@@ -14,6 +14,7 @@ dev = [
     "pytest",
     "pre-commit>=4.7.0",
     "types-pyyaml>=6.0.12.20261122",
+    "dvc>=3.67.1",
 ]
 
 [tool.uv]
