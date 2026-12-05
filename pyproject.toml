@@ -16,6 +16,7 @@ dev = [
     "types-pyyaml",
     "dvc",
     "pandas-stubs",
+    "httpx>=0.29.0",
 ]
 
 [tool.uv]
