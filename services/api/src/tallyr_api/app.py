@@ -1,13 +1,14 @@
 import threading
-from typing import Annotated
+from datetime import UTC, datetime
+from typing import Annotated, Literal, Self
 
 from fastapi import FastAPI, Header, HTTPException, Response
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import Engine, select
 from sqlalchemy.orm import Session
 
 from tallyr_api import audit
-from tallyr_api.models import InvoiceRow
+from tallyr_api.models import InvoiceRow, ReviewRow
 from tallyr_api.reference import Reference
 from tallyr_core import Invoice
 from tallyr_eval.baseline import BaselinePipeline
@@ -23,6 +24,18 @@ class InvoiceOut(BaseModel):
     reasons: list[str]
 
 
+class ReviewIn(BaseModel):
+    reviewer: str = Field(min_length=1, max_length=80)
+    decision: Literal["approve", "reject", "correct"]
+    corrected_po_ids: list[str] | None = None
+
+    @model_validator(mode="after")
+    def _corrections_match_decision(self) -> Self:
+        if (self.decision == "correct") != bool(self.corrected_po_ids):
+            raise ValueError("corrected_po_ids is required for correct only")
+        return self
+
+
 class ChainStatus(BaseModel):
     valid: bool
     first_broken_seq: int | None
@@ -36,6 +49,7 @@ def create_app(engine: Engine, reference: Reference) -> FastAPI:
         reference.items,
         fuzzy_items=True,
     )
+    order_ids = {order.id for order in reference.orders}
     lock = threading.Lock()
     with Session(engine) as session:
         for row in session.scalars(select(InvoiceRow).order_by(InvoiceRow.id)):
@@ -95,6 +109,51 @@ def create_app(engine: Engine, reference: Reference) -> FastAPI:
             row = session.get(InvoiceRow, invoice_id)
             if row is None:
                 raise HTTPException(status_code=404, detail="invoice not found")
+            return InvoiceOut.model_validate(row)
+
+    @app.get("/reviews/queue")
+    def queue() -> list[InvoiceOut]:
+        with Session(engine) as session:
+            rows = session.scalars(
+                select(InvoiceRow)
+                .where(InvoiceRow.status == "in_review")
+                .order_by(InvoiceRow.id)
+            )
+            return [InvoiceOut.model_validate(row) for row in rows]
+
+    @app.post("/invoices/{invoice_id}/review")
+    def review(invoice_id: int, body: ReviewIn) -> InvoiceOut:
+        unknown = [po for po in body.corrected_po_ids or [] if po not in order_ids]
+        if unknown:
+            raise HTTPException(status_code=422, detail=f"unknown POs: {unknown}")
+        with lock, Session(engine) as session:
+            row = session.get(InvoiceRow, invoice_id, with_for_update=True)
+            if row is None:
+                raise HTTPException(status_code=404, detail="invoice not found")
+            if row.status != "in_review":
+                raise HTTPException(status_code=409, detail="invoice is not in review")
+            row.status = "rejected" if body.decision == "reject" else "approved"
+            session.add(
+                ReviewRow(
+                    invoice_id=row.id,
+                    reviewer=body.reviewer,
+                    decision=body.decision,
+                    corrected_po_ids=body.corrected_po_ids,
+                    created_at=datetime.now(UTC),
+                )
+            )
+            audit.append(
+                session,
+                "reviewed",
+                row.id,
+                {
+                    "reviewer": body.reviewer,
+                    "decision": body.decision,
+                    "corrected_po_ids": body.corrected_po_ids,
+                    "status": row.status,
+                },
+            )
+            session.commit()
             return InvoiceOut.model_validate(row)
 
     @app.get("/audit/verify")
