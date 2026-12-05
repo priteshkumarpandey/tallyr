@@ -3,7 +3,13 @@ name = "tallyr-eval"
 version = "0.1.0"
 description = "Evaluation harness for Tallyr"
 requires-python = ">=3.12,<3.13"
-dependencies = ["tallyr-core", "tallyr-synth", "pandas>=2.2", "rapidfuzz>=3.9"]
+dependencies = [
+    "tallyr-core",
+    "tallyr-synth",
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "rapidfuzz>=3.9",
+]
 
 [tool.uv.sources]
 tallyr-core = { workspace = true }

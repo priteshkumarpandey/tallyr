@@ -27,7 +27,7 @@ v1 looks up item descriptions exactly and v2 uses fuzzy matching. The hard test 
 
 ## Local setup
 
-Requirements: Docker Desktop, [uv](https://docs.astral.sh/uv/).
+Requirements: Docker Desktop, [uv](https://docs.astral.sh/uv/). Postgres is exposed on port 5433, to avoid clashing with a local PostgreSQL install. Tests read `TEST_DB_BASE_URL` if you need another address.
 
 ```bash
 uv sync

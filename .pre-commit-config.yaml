@@ -13,7 +13,7 @@ repos:
         types: [python]
       - id: mypy
         name: mypy
-        entry: uv run mypy packages
+        entry: uv run mypy packages services
         language: system
         pass_filenames: false
         types: [python]
