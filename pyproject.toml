@@ -5,7 +5,7 @@ description = "Invoice-to-ledger reconciliation engine with human-in-the-loop re
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12,<3.13"
-dependencies = ["tallyr-core", "tallyr-synth", "tallyr-eval", "tallyr-api"]
+dependencies = ["tallyr-core", "tallyr-synth", "tallyr-eval", "tallyr-api", "tallyr-extract"]
 
 [dependency-groups]
 dev = [
@@ -30,6 +30,7 @@ tallyr-core = { workspace = true }
 tallyr-synth = { workspace = true }
 tallyr-eval = { workspace = true }
 tallyr-api = { workspace = true }
+tallyr-extract = { workspace = true }
 
 [tool.pytest.ini_options]
 testpaths = ["packages", "services", "tests"]
@@ -49,3 +50,7 @@ python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
 exclude = ["migrations"]
+
+[[tool.mypy.overrides]]
+module = ["reportlab.*", "pypdfium2.*"]
+ignore_missing_imports = true
