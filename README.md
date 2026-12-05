@@ -32,6 +32,7 @@ Requirements: Docker Desktop, [uv](https://docs.astral.sh/uv/). Postgres is expo
 ```bash
 uv sync
 docker compose -f infra/docker-compose.yml up -d
+uv run dvc pull
 uv run pytest
 ```
 

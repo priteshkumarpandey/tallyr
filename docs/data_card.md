@@ -1,6 +1,6 @@
 # Data card: Tallyr synthetic procure-to-pay world
 
-Status: draft, written before the generator exists.
+Status: current.
 
 ## Purpose
 
@@ -63,7 +63,7 @@ Rates apply to the number of clean invoices. Price, quantity, bank and name prob
 
 ## Storage
 
-The dataset is written as JSON Lines, one folder per split (`train`, `validation`, `test`) with `vendors`, `orders`, `receipts` and `invoices` files, plus a top-level `items.jsonl`. Files are byte-identical for the same seed and config. Regenerate them with:
+The dataset is written as JSON Lines, one folder per split (train, validation, test, validation_hard, test_hard) with vendors, orders, receipts and invoices files, plus a top-level items.jsonl. Files are byte-identical for the same seed and config. Regenerate them with:
 
     uv run python -m tallyr_synth --config configs/synth_default.yaml
 
