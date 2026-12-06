@@ -17,13 +17,21 @@ dev = [
     "dvc",
     "pandas-stubs",
     "httpx>=0.29.0",
+    "httpx2>=2.18.0",
 ]
+ocr = ["python-doctr>=1.2", "torch>=2.10,<2.12", "torchvision"]
 
 [tool.uv]
 package = false
+default-groups = ["dev", "ocr"]
 
 [tool.uv.workspace]
 members = ["packages/*", "services/*"]
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
 
 [tool.uv.sources]
 tallyr-core = { workspace = true }
@@ -31,6 +39,8 @@ tallyr-synth = { workspace = true }
 tallyr-eval = { workspace = true }
 tallyr-api = { workspace = true }
 tallyr-extract = { workspace = true }
+torch = { index = "pytorch-cu126", marker = "sys_platform == 'win32'" }
+torchvision = { index = "pytorch-cu126", marker = "sys_platform == 'win32'" }
 
 [tool.pytest.ini_options]
 testpaths = ["packages", "services", "tests"]
@@ -53,4 +63,9 @@ exclude = ["migrations"]
 
 [[tool.mypy.overrides]]
 module = ["reportlab.*", "pypdfium2.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["doctr.*", "torch.*"]
+follow_imports = "skip"
 ignore_missing_imports = true

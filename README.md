@@ -37,7 +37,7 @@ uv run pytest
 ```
 ## API
 
-The walking skeleton accepts a structured invoice, matches it with the rule baseline, auto-posts clean invoices and holds the rest for review. Every step is written to a hash-chained audit log.
+The walking skeleton accepts a structured invoice, matches it with the rule baseline, auto-posts clean invoices and holds the rest for review. Every step is written to a hash-chained audit log. The default install includes PyTorch with CUDA on Windows (several GB). Use `uv sync --no-group ocr` for a light install without OCR.
 
 ```bash
 uv run alembic -c services/api/alembic.ini upgrade head
