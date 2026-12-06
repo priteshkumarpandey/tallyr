@@ -1,0 +1,6 @@
+outs:
+- md5: 26cdd35f6e1d6b8ba19cc0f914b90314.dir
+  size: 85358022
+  nfiles: 15181
+  hash: md5
+  path: rendered
