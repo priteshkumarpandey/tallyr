@@ -15,7 +15,7 @@ from tallyr_extract.ocr import (
     read_cache,
     run_ocr,
 )
-from tallyr_extract.ocr_score import score
+from tallyr_extract.ocr_score import misses, score
 from tallyr_extract.scan import rotation, transform_box
 from tallyr_synth import SynthConfig, build_dataset
 
@@ -161,3 +161,13 @@ def test_rotation_is_zero_when_clean_and_bounded_otherwise() -> None:
 
 def test_stored_words_can_be_read_back_for_scoring(rendered: Path) -> None:
     assert [p.key for p in read_words(rendered / "test")] == KEYS
+
+
+def test_misses_lists_misread_and_lost_words_of_one_label() -> None:
+    truth = _truth()
+    ocr = _ocr_of(truth, "light", ["INV-1", "$12.5O"])
+    assert misses(truth, ocr, "light", "TOTAL") == [(7, "$12.50", "$12.5O")]
+    assert misses(truth, ocr, "light", "NUMBER") == []
+    page = ocr[7]
+    ocr[7] = OcrPage(key=7, words=page.words[:1])
+    assert misses(truth, ocr, "light", "TOTAL") == [(7, "$12.50", None)]

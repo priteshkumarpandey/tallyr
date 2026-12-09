@@ -45,30 +45,29 @@ def match(truth: Boxes, found: Boxes) -> dict[int, int]:
     return pairs
 
 
+def _pairs(page: PageWords, found: OcrPage, level: str, dpi: int) -> dict[int, int]:
+    scale = dpi / 72
+    size = (math.ceil(page.page[0] * scale), math.ceil(page.page[1] * scale))
+    angle = rotation(level, noise_seed(level, page.key))
+    boxes = _boxes(
+        transform_box(
+            (w.box[0] * scale, w.box[1] * scale, w.box[2] * scale, w.box[3] * scale),
+            angle,
+            size,
+        )
+        for w in page.words
+    )
+    return match(boxes, _boxes(w.box for w in found.words))
+
+
 def score(
     truth: list[PageWords], ocr: dict[int, OcrPage], level: str, dpi: int = DPI
 ) -> dict[str, dict[str, float]]:
-    scale = dpi / 72
     rows: defaultdict[str, list[float]] = defaultdict(lambda: [0.0] * 4)
     read = matched = 0
     for page in truth:
         found = ocr[page.key].words
-        size = (math.ceil(page.page[0] * scale), math.ceil(page.page[1] * scale))
-        angle = rotation(level, noise_seed(level, page.key))
-        boxes = _boxes(
-            transform_box(
-                (
-                    w.box[0] * scale,
-                    w.box[1] * scale,
-                    w.box[2] * scale,
-                    w.box[3] * scale,
-                ),
-                angle,
-                size,
-            )
-            for w in page.words
-        )
-        pairs = match(boxes, _boxes(w.box for w in found))
+        pairs = _pairs(page, ocr[page.key], level, dpi)
         read += len(found)
         matched += len(pairs)
         for i, word in enumerate(page.words):
@@ -91,3 +90,24 @@ def score(
     if "ALL" in report:
         report["ALL"]["precision"] = matched / read if read else math.nan
     return report
+
+
+def misses(
+    truth: list[PageWords],
+    ocr: dict[int, OcrPage],
+    level: str,
+    label: str,
+    dpi: int = DPI,
+) -> list[tuple[int, str, str | None]]:
+    """Printed words of one label that OCR lost (None) or misread."""
+    result = []
+    for page in truth:
+        found = ocr[page.key].words
+        pairs = _pairs(page, ocr[page.key], level, dpi)
+        for i, word in enumerate(page.words):
+            if word.label != label:
+                continue
+            read = found[pairs[i]].text if i in pairs else None
+            if read != word.text:
+                result.append((page.key, word.text, read))
+    return result
