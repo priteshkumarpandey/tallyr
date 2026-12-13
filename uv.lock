@@ -2487,6 +2487,7 @@ dependencies = [
     { name = "rapidfuzz" },
     { name = "reportlab" },
     { name = "tallyr-core" },
+    { name = "tallyr-eval" },
     { name = "tallyr-synth" },
 ]
 
@@ -2498,6 +2499,7 @@ requires-dist = [
     { name = "rapidfuzz", specifier = ">=3.9" },
     { name = "reportlab", specifier = ">=4.2" },
     { name = "tallyr-core", editable = "packages/tallyr_core" },
+    { name = "tallyr-eval", editable = "packages/tallyr_eval" },
     { name = "tallyr-synth", editable = "packages/tallyr_synth" },
 ]
 

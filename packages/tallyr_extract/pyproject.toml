@@ -6,6 +6,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "tallyr-core",
     "tallyr-synth",
+    "tallyr-eval",
     "reportlab>=4.2",
     "pypdfium2>=4.30",
     "pillow>=10.4",
@@ -16,6 +17,7 @@ dependencies = [
 [tool.uv.sources]
 tallyr-core = { workspace = true }
 tallyr-synth = { workspace = true }
+tallyr-eval = { workspace = true }
 
 [build-system]
 requires = ["uv_build>=0.9.0,<0.14.0"]
