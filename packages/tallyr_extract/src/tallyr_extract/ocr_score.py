@@ -45,7 +45,9 @@ def match(truth: Boxes, found: Boxes) -> dict[int, int]:
     return pairs
 
 
-def _pairs(page: PageWords, found: OcrPage, level: str, dpi: int) -> dict[int, int]:
+def pair_words(
+    page: PageWords, found: OcrPage, level: str, dpi: int = DPI
+) -> dict[int, int]:
     scale = dpi / 72
     size = (math.ceil(page.page[0] * scale), math.ceil(page.page[1] * scale))
     angle = rotation(level, noise_seed(level, page.key))
@@ -67,7 +69,7 @@ def score(
     read = matched = 0
     for page in truth:
         found = ocr[page.key].words
-        pairs = _pairs(page, ocr[page.key], level, dpi)
+        pairs = pair_words(page, ocr[page.key], level, dpi)
         read += len(found)
         matched += len(pairs)
         for i, word in enumerate(page.words):
@@ -103,7 +105,7 @@ def misses(
     result = []
     for page in truth:
         found = ocr[page.key].words
-        pairs = _pairs(page, ocr[page.key], level, dpi)
+        pairs = pair_words(page, ocr[page.key], level, dpi)
         for i, word in enumerate(page.words):
             if word.label != label:
                 continue

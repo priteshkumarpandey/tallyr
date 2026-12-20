@@ -171,3 +171,12 @@ def test_misses_lists_misread_and_lost_words_of_one_label() -> None:
     page = ocr[7]
     ocr[7] = OcrPage(key=7, words=page.words[:1])
     assert misses(truth, ocr, "light", "TOTAL") == [(7, "$12.50", None)]
+
+
+def test_explicit_keys_override_the_limit_and_run_only_those_pages(
+    rendered: Path, tmp_path: Path
+) -> None:
+    engine = CountingEngine()
+    pages = run_ocr(engine, rendered, tmp_path / "ocr", "test", "clean", keys=[2, 6])
+    assert sorted(pages) == [2, 6]
+    assert engine.calls == 2

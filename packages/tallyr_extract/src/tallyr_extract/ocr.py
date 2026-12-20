@@ -1,4 +1,5 @@
 import zlib
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Protocol
 
@@ -66,17 +67,22 @@ def run_ocr(
     split: str,
     level: str,
     limit: int | None = None,
+    keys: Sequence[int] | None = None,
 ) -> dict[int, OcrPage]:
     path = cache_path(out_dir, engine.name, split, level)
     done = read_cache(path)
-    keys = pick_keys([page.key for page in read_words(rendered / split)], limit)
+    chosen = (
+        list(keys)
+        if keys is not None
+        else pick_keys([page.key for page in read_words(rendered / split)], limit)
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8", newline="\n") as file:
-        for key in (k for k in keys if k not in done):
+        for key in (k for k in chosen if k not in done):
             pdf = (rendered / split / "pdf" / f"{key:05d}.pdf").read_bytes()
             image = degrade(rasterize(pdf), level, noise_seed(level, key))
             page = OcrPage(key=key, words=tuple(engine.read(np.asarray(image))))
             file.write(page.model_dump_json() + "\n")
             file.flush()
             done[key] = page
-    return {key: done[key] for key in keys}
+    return {key: done[key] for key in chosen}
